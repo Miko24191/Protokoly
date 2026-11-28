@@ -261,7 +261,8 @@ button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;s
      <label>Čas od<input id="f-od" type="time" data-f="od"></label><label>Čas do<input id="f-do" type="time" data-f="do"></label>
      <label>Odpracované hodiny<input id="f-hodin" type="number" inputmode="decimal" step="0.5" data-f="hodin"></label>
      <label>Hodiny na cestě<input id="f-hcesta" type="number" inputmode="decimal" step="0.5" data-f="hcesta"></label>
-     <label>Ujeté km<input id="f-km" type="number" inputmode="decimal" data-f="km"></label></div><div class="calc" id="calc" hidden><span></span><button class="sm p" type="button" id="calcbtn">Použít</button></div></div>
+     <label>Ujeté km<input id="f-km" type="number" inputmode="decimal" data-f="km"></label>
+     <label class="w">Poznámka k cestě<input id="f-cpozn" data-f="cpozn" placeholder="např. objížďka kvůli uzavírce silnice"></label></div><div class="calc" id="calc" hidden><span></span><button class="sm p" type="button" id="calcbtn">Použít</button></div></div>
    <div class="card"><h2><span class="num" data-sec="3">3</span>Popis zásahu</h2>
     <p class="hint">Vyberte závadu ze seznamu. Když v seznamu není, napište ji vlastními slovy do textového okna.</p>
     <label>Jednotka (doplní rozvaděče AB)<select data-f="jednotka" id="jed"></select></label>
@@ -852,7 +853,7 @@ async function buildXN(){
  let p=await zip.file('xl/worksheets/sheet3.xml').async('string');
  let wb=await zip.file('xl/workbook.xml').async('string');
  const ser=f.date?Math.round((Date.UTC(+f.date.slice(0,4),+f.date.slice(5,7)-1,+f.date.slice(8,10))-Date.UTC(1899,11,30))/864e5):'';
- v=xset(v,'B4',ser);v=xset(v,'B5',f.fve);v=xset(v,'B6',f.zasah);v=xset(v,'B23','');v=xset(v,'B24',xnum(f.km));v=xset(v,'B25',f.kontrola);
+ v=xset(v,'B4',ser);v=xset(v,'B5',f.fve);v=xset(v,'B6',f.zasah);v=xset(v,'B23',f.cpozn||'');v=xset(v,'B24',xnum(f.km));v=xset(v,'B25',f.kontrola);
  for(let i=0;i<14;i++)v=xset(v,'B'+(8+i),w.lines[i]||'');
  const mats=mList(),tot=matTot();
  for(let i=0;i<7;i++){const m=mats[i],r=31+i,lp=m?lineP(m):null,c=m?pn(m.c):null,q=36+i;
@@ -864,7 +865,7 @@ async function buildXN(){
  p=xset(p,'C15',f.fve||'',1);p=xset(p,'C16',f.zasah||'',1);
  for(let i=0;i<14;i++)p=xset(p,'A'+(19+i),w.lines[i]||'',1);
  p=xset(p,'H46','od  '+(f.od||'…………')+'  do  '+(f.do||'…………')+'  hod.');p=xset(p,'C47',f.hodin!==''&&f.hodin!=null?xnum(f.hodin):'');p=xset(p,'H47',f.hcesta!==''&&f.hcesta!=null?xnum(f.hcesta):'');
- p=xset(p,'C48',f.km!==''&&f.km!=null?xnum(f.km):'',1);p=xset(p,'H48','',1);
+ p=xset(p,'C48',f.km!==''&&f.km!=null?xnum(f.km):'',1);p=xset(p,'H48',f.cpozn||'',1);
  p=xset(p,'E51',bx(f.spok==='ANO','ANO'));p=xset(p,'G51',bx(f.spok==='NE','NE'));p=xset(p,'E52',[f.p1,f.p2].filter(Boolean).join(' '));
  p=xset(p,'D56',f.technik||'');p=xset(p,'D57',f.kontrola||'',1);p=xset(p,'G57',kfun(f));
  p=xset(p,'A58','Za objednatele');p=xset(p,'I34','');p=xset(p,'A43','Materiál celkem');p=xset(p,'D58',f.objJm||'');p=xset(p,'G58',f.objFn||'');
@@ -879,7 +880,7 @@ async function buildX(){if(VZ()==='novy')return buildXN();
  let p=await zip.file('xl/worksheets/sheet3.xml').async('string');
  let wb=await zip.file('xl/workbook.xml').async('string');
  const ser=f.date?Math.round((Date.UTC(+f.date.slice(0,4),+f.date.slice(5,7)-1,+f.date.slice(8,10))-Date.UTC(1899,11,30))/864e5):'';
- v=xset(v,'B4',ser);v=xset(v,'B5',f.fve);v=xset(v,'B6',f.zasah);v=xset(v,'B23','');v=xset(v,'B24',xnum(f.km));v=xset(v,'B25',f.kontrola);
+ v=xset(v,'B4',ser);v=xset(v,'B5',f.fve);v=xset(v,'B6',f.zasah);v=xset(v,'B23',f.cpozn||'');v=xset(v,'B24',xnum(f.km));v=xset(v,'B25',f.kontrola);
  for(let i=0;i<14;i++)v=xset(v,'B'+(8+i),w.lines[i]||'');
  const mats=mList(),tot=matTot();
  for(let i=0;i<7;i++){const m=mats[i];const r=31+i;const lp=m?lineP(m):null;
@@ -893,7 +894,7 @@ async function buildX(){if(VZ()==='novy')return buildXN();
  p=xset(p,'G41','Funkce: '+f.funkce);
  p=xset(p,'J1','Č. '+(f.cislo||''));p=xset(p,'E4',f.tel?'X':'-');p=xset(p,'G4',f.mail?'X':'-');p=xset(p,'I4',f.osob?'X':'-');
  p=xset(p,'E28',f.spok==='ANO'?'ANO ✓':'ANO');p=xset(p,'I28',f.spok==='NE'?'NE ✓':'NE');
- p=xset(p,'C29',f.p1||'');p=xset(p,'C30',f.p2||'');
+ p=xset(p,'C29',f.p1||'');p=xset(p,'C30',p2c(f));
  p=xset(p,'A39','Počet odpracovaných hodin: '+(f.hodin||''));p=xset(p,'E39','Počet hodin na cestě: '+(f.hcesta||''));
  p=xset(p,'E40','Od: '+(f.od||'…..')+'  do '+(f.do||'…..')+' hod.');p=xset(p,'H40','Jméno: '+f.technik);
  p=xset(p,'D42','Jméno: '+(f.objJm||''));p=xset(p,'G42','Funkce: '+(f.objFn||''));
@@ -957,10 +958,11 @@ function mailtoP(){const to=(S.f.komu||'').split(/[,;\s]+/).filter(Boolean).join
 function setK(k,t,root){const e=(root||$('#sheet')).querySelector('[data-k="'+k+'"] span');if(e)e.textContent=t}
 const d2=x=>{if(!x)return'';const[y,m,d]=x.split('-');return (+d)+'. '+(+m)+'. '+y};
 const bx=(on,t)=>t+' '+(on?'☒':'☐');
+const p2c=f=>[f.p2,f.cpozn?'Poznámka k cestě: '+f.cpozn:''].filter(Boolean).join(' · ');
 const kfun=f=>f.funkce?f.funkce+', LUMEN':'LUMEN Servisní s.r.o.';
 function fillN(w){const f=S.f,N=$('#sheetN'),ms=mList(),tot=matTot();if(!N)return;
  const RN={K1:f.cislo||'',K2:'',C11:d2(f.date),C12:bx(f.tel,'Telefon')+'  '+bx(f.mail,'E-mail')+'  '+bx(f.osob,'Osobně'),H12:(f.technik||'')+', Revi energy s.r.o.',C15:f.fve||'',C16:f.zasah||'',
-  C46:d2(f.date),H46:'od  '+(f.od||'…………')+'  do  '+(f.do||'…………')+'  hod.',C47:f.hodin!==''&&f.hodin!=null?String(f.hodin).replace('.',',')+' h':'',H47:f.hcesta!==''&&f.hcesta!=null?String(f.hcesta).replace('.',',')+' h':'',C48:f.km!==''&&f.km!=null?f.km+' km':'',H48:'',
+  C46:d2(f.date),H46:'od  '+(f.od||'…………')+'  do  '+(f.do||'…………')+'  hod.',C47:f.hodin!==''&&f.hodin!=null?String(f.hodin).replace('.',',')+' h':'',H47:f.hcesta!==''&&f.hcesta!=null?String(f.hcesta).replace('.',',')+' h':'',C48:f.km!==''&&f.km!=null?f.km+' km':'',H48:f.cpozn||'',
   E51:bx(f.spok==='ANO','ANO'),G51:bx(f.spok==='NE','NE'),E52:[f.p1,f.p2].filter(Boolean).join(' '),D56:f.technik||'',G56:'Revi energy s.r.o.',I56:d2(f.date),
   D57:f.kontrola||'',G57:kfun(f),I57:'',A58:'Za objednatele',D58:f.objJm||'',G58:f.objFn||'',I58:'',L43:tot!=null?kc(tot):''};
  for(let i=0;i<14;i++)RN['A'+(19+i)]=w.lines[i]||'';
@@ -972,7 +974,7 @@ function upd(){if(!S.f.komuEdited){S.f.komu=calcKomu();const kk=document.querySe
  $('#warn').innerHTML=(un?'<div class="warn">V textu zůstalo nevyplněné zástupné místo { }. Doplňte hodnoty, než protokol vytisknete.</div>':'')+(w.over?'<div class="warn">Popis se nevejde do 14 řádků protokolu. Zkraťte ho.</div>':'')+(S.mats.filter(m=>m.n).length>MAXM?'<div class="warn">Do protokolu se vejde '+MAXM+' položek materiálu. Další se nevytisknou.</div>':'');
  {const w2=$('#warn2');if(w2)w2.innerHTML=$('#warn').innerHTML}
  queueH();
- const R={B3:'Dne: '+dd(f.date),A4:'r. '+yr,J1:'Č. '+(f.cislo||''),E4:f.tel?'X':'-',G4:f.mail?'X':'-',I4:f.osob?'X':'-',B7:f.fve,B8:f.zasah,C29:f.p1,C30:f.p2,
+ const R={B3:'Dne: '+dd(f.date),A4:'r. '+yr,J1:'Č. '+(f.cislo||''),E4:f.tel?'X':'-',G4:f.mail?'X':'-',I4:f.osob?'X':'-',B7:f.fve,B8:f.zasah,C29:f.p1,C30:p2c(f),
   E28:'ANO',I28:'NE',A39:'Počet odpracovaných hodin: '+f.hodin,E39:'Počet hodin na cestě: '+f.hcesta,L39:f.km,C40:'Dne: '+dd(f.date),
   E40:'Od: '+(f.od||'…..')+'  do '+(f.do||'…..')+' hod.',H40:'Jméno: '+f.technik,D41:'Jméno: '+f.kontrola,G41:'Funkce: '+f.funkce,D42:'Jméno: '+f.objJm,G42:'Funkce: '+f.objFn};
  for(let i=0;i<14;i++)R['B'+(14+i)]=w.lines[i]||'';
@@ -1054,7 +1056,7 @@ function ui(){const f=S.f,dsc=desc(),popis=!!dsc,clean=!/\{[^}]*\}/.test(dsc);
  document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(g.dataset.seg==='rezim'?(f.rezim||'kat'):f[g.dataset.seg])===b.dataset.v?'true':'false')));
  {const w=wrap(dsc,100),lm=$('#lm');if(lm){lm.classList.toggle('over',w.over);$('#lmt').textContent=w.n+' / 14 řádků';$('#lmi').style.width=Math.min(100,Math.round(w.n/14*100))+'%';$('#lml').textContent=w.over?'Text se nevejde do protokolu':(!clean?'Doplňte modře orámované údaje':'Místo v protokolu')}
   const nb=S.blocks.filter(b=>b.k||String(b.t||'').trim()).length,ms=mList().filter(m=>m.q!==''),tot=matTot(),nr=String(f.komu||'').split(/[,;\s]+/).filter(x=>x.includes('@')).length;
-  const SM={1:[f.date?dd(f.date):'',f.fve,f.kontrola].filter(Boolean).join(' · '),2:[f.od&&f.do?f.od+'–'+f.do:'',f.hodin?String(f.hodin).replace('.',',')+' h práce':'',f.hcesta?String(f.hcesta).replace('.',',')+' h cesta':'',f.km?f.km+' km':''].filter(Boolean).join(' · '),
+  const SM={1:[f.date?dd(f.date):'',f.fve,f.kontrola].filter(Boolean).join(' · '),2:[f.od&&f.do?f.od+'–'+f.do:'',f.hodin?String(f.hodin).replace('.',',')+' h práce':'',f.hcesta?String(f.hcesta).replace('.',',')+' h cesta':'',f.km?f.km+' km':'',f.cpozn?'pozn. k cestě':''].filter(Boolean).join(' · '),
    3:nb?nb+(nb===1?' blok':nb<5?' bloky':' bloků')+' · '+w.n+' / 14 řádků':'',4:ms.length?ms.length+(ms.length===1?' položka':ms.length<5?' položky':' položek')+(tot!=null?' · '+kc(tot):''):'',5:f.spok?'Spokojenost se zásahem: '+f.spok:'',6:nr?nr+(nr===1?' příjemce':nr<5?' příjemci':' příjemců'):''};
   for(const k in SM){const e=$('#sum'+k);if(e)e.textContent=SM[k]||'Zatím nevyplněno'}}
  const h=hrs(),c=$('#calc');if(c){const show=h!=null&&String(h)!==String(f.hodin).replace(',','.');c.hidden=!show;if(show)c.querySelector('span').textContent='Podle času '+f.od+'–'+f.do+' vychází '+String(h).replace('.',',')+' h.'}}
